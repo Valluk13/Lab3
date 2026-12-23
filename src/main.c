@@ -1,37 +1,61 @@
-#include <stdio.h> 
-#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
 #include "stack.h"
+#include "io_utils.h"
 
+#define DATA_FILE "data.txt"
 
-int main(void) 
+int run_file_mode(const char *filename)
 {
-    char line[4096];
-    puts("Введите целые числа через пробел:");
-    if (fgets(line, sizeof(line), stdin) == NULL) return 0;
+    Stack *orig = stack_create();
+    Stack *sorted = stack_create();
+    if (orig == NULL || sorted == NULL)
+    {
+        fprintf(stderr, "%s\n", stack_status_to_string(STACK_ERR_ALLOC));
+        stack_free(orig);
+        stack_free(sorted);
+        return 1;
+    }
 
-    Stack *st = stack_create();
-    if (st == NULL) 
+    if (!load_rows_from_file(filename, orig, sorted))
     {
-        fprintf(stderr, "%s\n", stack_status_to_string(STACK_ERR_ALLOC)); 
-        return 1; 
+        fprintf(stderr, "Ошибка: не удалось открыть или прочитать файл '%s'.\n", filename);
+        stack_free(orig);
+        stack_free(sorted);
+        return 1;
     }
-    char *ptr = line; 
-    while (*ptr != '\0')
-    {
-        char *endptr = NULL;
-        long num = strtol(ptr, &endptr, 10);
-        if (endptr == ptr) break; 
-        stack_push(st, (int)num);
-        ptr = endptr; 
-    }
-    printf("Элементы в стеке (сверху вниз): ");
-    int val = 0;
-    while (stack_pop(st, &val) == STACK_OK)
-    {
-        printf("%d ", val);
-    }
-    printf("\n");
 
-    stack_free(st); 
+    printf("Предыдущий введённый ряд: ");
+    print_stack(orig);
+    printf("Отсортированный ряд: ");
+    print_stack(sorted);
+
+    stack_free(orig);
+    stack_free(sorted);
     return 0;
 }
+
+int main(int argc, char *argv[])
+{
+    if (argc == 3 && strcmp(argv[1], "--file") == 0)
+    {
+        return run_file_mode(argv[2]);
+    }
+    if (argc != 1)
+    {
+        fprintf(stderr, "Использование: %s [--file <имя_файла>]\n", argv[0]);
+        return 1;
+    }
+
+    puts("Введите целые числа через пробел:");
+    Stack *st = stack_create();
+    if (read_stack_line(stdin, st) == 1)
+    {
+        save_original_row(DATA_FILE, st);
+        printf("Исходный ряд: ");
+        print_stack(st);
+    }
+    stack_free(st);
+    return 0;
+}
+
