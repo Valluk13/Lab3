@@ -35,3 +35,44 @@ void stack_free(Stack *st)
     free(st); 
 }
 
+StackStatus stack_push(Stack *st, int value)
+{
+    if (st == NULL) return STACK_ERR_NULL;
+
+    Node *new_node = malloc(sizeof(Node));
+    if (new_node == NULL) return STACK_ERR_ALLOC; 
+
+    new_node->value = value; 
+    new_node->next = st->top; 
+    st->top = new_node; 
+    return STACK_OK; 
+}
+
+StackStatus stack_pop(Stack *st, int *out_val)
+{
+    if (st == NULL) return STACK_ERR_NULL;
+
+    if (st->top == NULL) return STACK_ERR_EMPTY; 
+
+    Node *node = st->top; 
+    if (out_val != NULL) *out_val = node->value; 
+    st->top = node->next; 
+    free(node); 
+    node = NULL;
+    return STACK_OK; 
+}
+
+StackStatus stack_peek(const Stack *st, int *out_val)
+{
+    if (st == NULL) return STACK_ERR_NULL;
+
+    if (st->top == NULL) return STACK_ERR_EMPTY; 
+
+    if (out_val != NULL) *out_val = st->top->value;
+    return  STACK_OK;
+}
+
+int stack_is_empty(const Stack *st)
+{
+    return (st == NULL || st->top == NULL) ? 1 : 0;
+}
