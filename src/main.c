@@ -47,15 +47,40 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    puts("Введите целые числа через пробел:");
-    Stack *st = stack_create();
-    if (read_stack_line(stdin, st) == 1)
-    {
-        save_original_row(DATA_FILE, st);
-        printf("Исходный ряд: ");
-        print_stack(st);
-    }
-    stack_free(st);
+    int repeat = 1;
+    do {
+        puts("\n=========================================");
+        puts("       СОРТИРОВКА СТЕКА (Лаба №3)");
+        puts("=========================================");
+        puts("Введите целые числа через пробел:");
+
+        Stack *st = stack_create();
+        int state = read_stack_line(stdin, st);
+        if (state == 0)
+        {
+            stack_free(st);
+            break;
+        }
+        if (state == 1)
+        {
+            save_original_row(DATA_FILE, st);
+            printf("Исходный ряд: ");
+            print_stack(st);
+        }
+        else
+        {
+            fprintf(stderr, "Ошибка ввода.\n");
+        }
+        stack_free(st);
+
+        puts("\nХотите повторить работу? (1 - да, 0 - выход):");
+        if (read_int_safe(&repeat) != 1)
+        {
+            repeat = 0;
+        }
+    } while (repeat == 1);
+
+    puts("Программа успешно завершила работу.");
     return 0;
 }
 
