@@ -14,4 +14,6 @@ int append_sorted_row(const char *filename, Stack *st);
 int print_stack(Stack *st, int preserve_order);
 int load_rows_from_file(const char *filename, Stack *orig, Stack *sorted);
 
+int load_stack_from_file(const char *filename, Stack *st);
+
 #endif 
