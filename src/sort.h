@@ -5,5 +5,7 @@
 
 StackStatus insertion_sort_stack(Stack *st);
 
+StackStatus merge_sort_stack(Stack *st);
+
 #endif
 
