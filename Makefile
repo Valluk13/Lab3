@@ -1,4 +1,4 @@
-CFLAGS = -std=c11 -Wall -Wextra
+CFLAGS = -std=c11 -Wall -Wextra -O2
 OBJS = src/main.o src/stack.o src/sort.o src/io_utils.o
 BENCH_OBJS = src/bench.o src/stack.o src/sort.o src/io_utils.o
 

@@ -25,7 +25,7 @@ int stacks_equal_and_sorted(Stack *a, Stack *b)
 
 int main(void)
 {
-    const int sizes[] = {100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400, 204800, 409600};
+    const int sizes[] = {100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200, 102400};
     int count = (int)(sizeof(sizes) / sizeof(sizes[0]));
 
     FILE *csv = fopen("results.csv", "w");
@@ -46,7 +46,12 @@ int main(void)
         char path[64];
         snprintf(path, sizeof(path), "tests/test_%d.txt", n);
 
-        int runs = 1;
+        int runs;
+        if (n <= 200) runs = 50;
+        else if (n <= 800) runs = 20;
+        else if (n <= 3200) runs = 10;
+        else if (n <= 12800) runs = 3;
+        else runs = 1;
 
         double total_ins = 0.0;
         double total_mrg = 0.0;
