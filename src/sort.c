@@ -164,7 +164,7 @@ StackStatus merge_sort_stack(Stack *st)
             return STACK_ERR_ALLOC;
         }
     }
-
+    stack_free(merged);
     return STACK_OK;
 }
 
