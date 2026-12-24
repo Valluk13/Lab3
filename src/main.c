@@ -28,9 +28,9 @@ int run_file_mode(const char *filename)
     }
 
     printf("Предыдущий введённый ряд: ");
-    print_stack(orig);
+    print_stack(orig, 1);
     printf("Отсортированный ряд: ");
-    print_stack(sorted);
+    print_stack(sorted, 1);
 
     stack_free(orig);
     stack_free(sorted);
@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
         {
             save_original_row(DATA_FILE, st);
             printf("Исходный ряд: ");
-            print_stack(st);
+            print_stack(st, 1);
 
             StackStatus status = insertion_sort_stack(st);
             if (status != STACK_OK)
@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
             {
                 append_sorted_row(DATA_FILE, st);
                 printf("Отсортированный ряд: ");
-                print_stack(st);
+                print_stack(st, 0);
                 printf("Результат сохранён в файл: %s\n", DATA_FILE);
             }
         }

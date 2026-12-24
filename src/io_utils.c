@@ -82,7 +82,7 @@ int read_stack_line(FILE *fp, Stack *st)
     return count > 0 ? 1 : -2;
 }
 
-int write_stack_to_stream(FILE *fp, Stack *st)
+int write_stack_to_stream(FILE *fp, Stack *st, int preserve_order)
 {
     if (fp == NULL || st == NULL) return 0;
     Stack *buffer = stack_create();
@@ -90,18 +90,33 @@ int write_stack_to_stream(FILE *fp, Stack *st)
 
     int val = 0;
     int first = 1;
-    while (stack_pop(st, &val) == STACK_OK)
+    if (preserve_order)
     {
-        fprintf(fp, "%s%d", first ? "" : " ", val);
-        first = 0;
-        stack_push(buffer, val);
+        while (stack_pop(st, &val) == STACK_OK)
+        {
+            stack_push(buffer, val);
+        }
+        while (stack_pop(buffer, &val) == STACK_OK)
+        {
+            fprintf(fp, "%s%d", first ? "" : " ", val);
+            first = 0;
+            stack_push(st, val);
+        }
+    }
+    else
+    {
+        while (stack_pop(st, &val) == STACK_OK)
+        {
+            fprintf(fp, "%s%d", first ? "" : " ", val);
+            first = 0;
+            stack_push(buffer, val);
+        }
+        while (stack_pop(buffer, &val) == STACK_OK)
+        {
+            stack_push(st, val);
+        }
     }
     fprintf(fp, "\n");
-
-    while (stack_pop(buffer, &val) == STACK_OK)
-    {
-        stack_push(st, val);
-    }
     stack_free(buffer);
     return 1;
 }
@@ -110,7 +125,7 @@ int save_original_row(const char *filename, Stack *st)
 {
     FILE *fp = fopen(filename, "w");
     if (fp == NULL) return 0;
-    int ok = write_stack_to_stream(fp, st);
+    int ok = write_stack_to_stream(fp, st, 1);
     fclose(fp);
     return ok;
 }
@@ -119,14 +134,14 @@ int append_sorted_row(const char *filename, Stack *st)
 {
     FILE *fp = fopen(filename, "a");
     if (fp == NULL) return 0;
-    int ok = write_stack_to_stream(fp, st);
+    int ok = write_stack_to_stream(fp, st, 0);
     fclose(fp);
     return ok;
 }
 
-int print_stack(Stack *st)
+int print_stack(Stack *st, int preserve_order)
 {
-    return write_stack_to_stream(stdout, st);
+    return write_stack_to_stream(stdout, st, preserve_order);
 }
 
 int load_rows_from_file(const char *filename, Stack *orig, Stack *sorted)
